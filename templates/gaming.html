@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Play Game - GameHub{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div class="container-gaming">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1 style="color: var(--primary); font-weight: 900; text-transform: uppercase; letter-spacing: 3px;">
+                <i class="bi bi-controller"></i> RETRO PLATFORMER
+            </h1>
+            <p style="color: var(--text-secondary);">Collect coins, defeat enemies, and reach the highest score!</p>
+        </div>
+        
+        <!-- Game Stats Bar -->
+        <div class="card-gaming" style="padding: 1rem; margin-bottom: 1rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; text-align: center;">
+                <div>
+                    <div style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">Score</div>
+                    <div id="currentScore" style="color: #ffff00; font-size: 1.5rem; font-weight: 900;">0</div>
+                </div>
+                <div>
+                    <div style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">Coins</div>
+                    <div id="currentCoins" style="color: #ffa500; font-size: 1.5rem; font-weight: 900;">0</div>
+                </div>
+                <div>
+                    <div style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">Level</div>
+                    <div id="currentLevel" style="color: #00ff00; font-size: 1.5rem; font-weight: 900;">1</div>
+                </div>
+                <div>
+                    <div style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">Lives</div>
+                    <div id="currentLives" style="color: #ff6b6b; font-size: 1.5rem; font-weight: 900;">3</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Game Canvas -->
+        <div class="card-gaming" style="padding: 0; overflow: hidden; position: relative;">
+            <canvas id="gameCanvas" width="800" height="600" style="display: block; margin: 0 auto; background: #1a1a2e;"></canvas>
+            
+            <!-- Game Over Overlay -->
+            <div id="gameOverOverlay" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); z-index: 100; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2rem;">
+                <div style="text-align: center;">
+                    <h2 style="color: var(--primary); font-size: 3rem; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 1rem;">GAME OVER</h2>
+                    <div style="color: var(--text-primary); font-size: 1.5rem; margin-bottom: 0.5rem;">Final Score: <span id="finalScore" style="color: #ffff00; font-weight: 900;">0</span></div>
+                    <div style="color: var(--text-primary); font-size: 1.2rem; margin-bottom: 0.5rem;">Coins: <span id="finalCoins" style="color: #ffa500; font-weight: 900;">0</span></div>
+                    <div style="color: var(--text-primary); font-size: 1.2rem;">Level: <span id="finalLevel" style="color: #00ff00; font-weight: 900;">1</span></div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button onclick="restartGame()" class="btn btn-gaming btn-gaming-primary">
+                        <i class="bi bi-arrow-clockwise"></i> PLAY AGAIN
+                    </button>
+                    <a href="{{ url_for('user.dashboard') }}" class="btn btn-gaming btn-gaming-outline">
+                        <i class="bi bi-arrow-left"></i> DASHBOARD
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Controls Info -->
+        <div class="card-gaming" style="padding: 1.5rem; margin-top: 1rem;">
+            <h5 style="color: var(--primary); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem;">
+                <i class="bi bi-keyboard"></i> CONTROLS
+            </h5>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="color: var(--text-secondary);">
+                    <strong style="color: var(--text-primary);">← → Arrow Keys:</strong> Move Left/Right
+                </div>
+                <div style="color: var(--text-secondary);">
+                    <strong style="color: var(--text-primary);">SPACE:</strong> Jump
+                </div>
+                <div style="color: var(--text-secondary);">
+                    <strong style="color: var(--text-primary);">P:</strong> Pause Game
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Basic game implementation placeholder
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let gameState = {
+    score: 0,
+    coins: 0,
+    level: 1,
+    lives: 3,
+    isRunning: true,
+    isPaused: false
+};
+
+// Update UI
+function updateUI() {
+    document.getElementById('currentScore').textContent = gameState.score;
+    document.getElementById('currentCoins').textContent = gameState.coins;
+    document.getElementById('currentLevel').textContent = gameState.level;
+    document.getElementById('currentLives').textContent = gameState.lives;
+}
+
+// Game over
+function gameOver() {
+    gameState.isRunning = false;
+    document.getElementById('finalScore').textContent = gameState.score;
+    document.getElementById('finalCoins').textContent = gameState.coins;
+    document.getElementById('finalLevel').textContent = gameState.level;
+    document.getElementById('gameOverOverlay').style.display = 'flex';
+    
+    // Submit score to backend
+    fetch('/api/game-score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            score: gameState.score,
+            coins_collected: gameState.coins,
+            enemies_defeated: 0,
+            time_played: 0,
+            level_reached: gameState.level
+        })
+    });
+}
+
+// Restart game
+function restartGame() {
+    gameState = { score: 0, coins: 0, level: 1, lives: 3, isRunning: true, isPaused: false };
+    document.getElementById('gameOverOverlay').style.display = 'none';
+    updateUI();
+    gameLoop();
+}
+
+// Simple game loop placeholder
+function gameLoop() {
+    if (!gameState.isRunning) return;
+    
+    ctx.fillStyle = '#1a1a2e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw placeholder text
+    ctx.fillStyle = '#00d4ff';
+    ctx.font = '30px "Courier New"';
+    ctx.textAlign = 'center';
+    ctx.fillText('GAME COMING SOON', canvas.width/2, canvas.height/2 - 40);
+    ctx.font = '16px "Courier New"';
+    ctx.fillStyle = '#a5b4fc';
+    ctx.fillText('Connect retro_platformer.py or implement your game logic here', canvas.width/2, canvas.height/2);
+    ctx.fillText('Press SPACE to simulate game over', canvas.width/2, canvas.height/2 + 40);
+    
+    requestAnimationFrame(gameLoop);
+}
+
+// Keyboard controls
+document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+        e.preventDefault();
+        // Simulate some gameplay for demo
+        gameState.score += 100;
+        gameState.coins += 5;
+        if (gameState.score > 500) {
+            gameOver();
+        }
+        updateUI();
+    }
+    if (e.code === 'KeyP') {
+        gameState.isPaused = !gameState.isPaused;
+    }
+});
+
+// Start game
+updateUI();
+gameLoop();
+</script>
+{% endblock %}

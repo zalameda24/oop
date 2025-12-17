@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IPT Project - Gaming Platform{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/gaming.css') }}">
+    {% block extra_css %}{% endblock %}
+    
+    <!-- Add this style for modal -->
+    <style>
+        /* Modal background */
+        .modal-backdrop {
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Modal custom styling */
+        .modal-content-gaming {
+            background: #1a1a2e;
+            border: 2px solid #00d4ff;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0, 212, 255, 0.3);
+        }
+        
+        .modal-header-gaming {
+            background: #16213e;
+            border-bottom: 2px solid #00d4ff;
+            border-radius: 14px 14px 0 0;
+            padding: 1.5rem;
+        }
+        
+        .modal-body-gaming {
+            background: #1a1a2e;
+            color: #e0e7ff;
+            padding: 2rem;
+        }
+        
+        .modal-footer-gaming {
+            background: #16213e;
+            border-top: 2px solid #334155;
+            border-radius: 0 0 14px 14px;
+            padding: 1.5rem;
+        }
+        
+        /* Ensure form controls are visible */
+        .form-control-gaming, .form-select-gaming {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid #475569 !important;
+            color: #f8fafc !important;
+        }
+        
+        .form-control-gaming:focus, .form-select-gaming:focus {
+            background: rgba(0, 212, 255, 0.15) !important;
+            border-color: #00d4ff !important;
+            box-shadow: 0 0 25px rgba(0, 212, 255, 0.4), inset 0 0 10px rgba(0, 212, 255, 0.1) !important;
+            color: #f8fafc !important;
+        }
+        
+        .form-label-gaming {
+            color: #94a3b8 !important;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+        
+        /* Button fixes */
+        .btn-gaming {
+            transition: all 0.3s ease !important;
+        }
+        
+        .btn-gaming-primary {
+            background: linear-gradient(45deg, #00d4ff, #00a8cc) !important;
+            color: #000 !important;
+            border-color: #00d4ff !important;
+        }
+        
+        .btn-gaming-primary:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.8), inset 0 0 30px rgba(0, 212, 255, 0.3) !important;
+            transform: translateY(-3px) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Rest of your base.html remains the same -->
+    {% if session.get('loggedin') %}
+    <nav class="navbar navbar-expand-lg navbar-gaming">
+        <div class="container-gaming">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-cpu"></i> GAMEHUB
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="border-color: var(--primary);">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if session.get('user_type') == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_users') }}">Users</a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('user_dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('profile') }}">Profile</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container-gaming">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-gaming alert-gaming-{% if category == 'success' %}success{% elif category == 'error' %}danger{% else %}warning{% endif %} alert-dismissible fade show mt-3" role="alert">
+                    <i class="bi bi-exclamation-circle"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" style="filter: invert(1);"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

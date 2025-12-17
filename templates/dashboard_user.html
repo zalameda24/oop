@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - GameHub{% endblock %}
+
+{% block content %}
+<div style="padding: 3rem 0;">
+    <div class="container-gaming">
+        <h1 style="color: var(--primary); font-weight: 900; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 3rem;">
+            <i class="bi bi-speedometer2"></i> PLAYER DASHBOARD
+        </h1>
+        
+        <div style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem; margin-bottom: 3rem;">
+            <!-- Profile Sidebar -->
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <div class="profile-name">{{ user.firstname }} {{ user.lastname }}</div>
+                <div class="profile-username">@{{ user.username }}</div>
+                <a href="{{ url_for('user.profile') }}" class="btn btn-gaming btn-gaming-primary w-100">
+                    <i class="bi bi-pencil"></i> EDIT PROFILE
+                </a>
+            </div>
+            
+            <!-- Dashboard Stats -->
+            <div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="stat-card">
+                        <i class="bi bi-check-circle stat-icon"></i>
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Profile Complete</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="bi bi-controller stat-icon"></i>
+                        <div class="stat-number">1</div>
+                        <div class="stat-label">Game Available</div>
+                    </div>
+                </div>
+                
+                <div class="card-gaming" style="padding: 1.5rem;">
+                    <h5 style="color: var(--primary); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem;">PLAYER INFO</h5>
+                    <p style="margin: 0.5rem 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">EMAIL:</strong> {{ user.email }}</p>
+                    <p style="margin: 0.5rem 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">CONTACT:</strong> {{ user.contact if user.contact else 'N/A' }}</p>
+                    <p style="margin: 0.5rem 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">STATUS:</strong> 
+                        {% if user.status == 'active' %}
+                        <span class="badge-gaming badge-gaming-success">{{ user.status }}</span>
+                        {% else %}
+                        <span class="badge-gaming badge-gaming-danger">{{ user.status }}</span>
+                        {% endif %}
+                    </p>
+                    <p style="margin: 0.5rem 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">GAME ACCESS:</strong> 
+                        {% if user.game_enabled %}
+                        <span class="badge-gaming badge-gaming-success">ENABLED</span>
+                        {% else %}
+                        <span class="badge-gaming badge-gaming-danger">DISABLED</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Single Game Section -->
+        <h3 style="color: var(--primary); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 2rem;">
+            <i class="bi bi-joystick"></i> AVAILABLE GAME
+        </h3>
+        <div style="display: flex; justify-content: center;">
+            <div class="card-gaming" style="max-width: 500px; width: 100%;">
+                <div style="padding: 2.5rem; text-align: center;">
+                    <i class="bi bi-controller" style="font-size: 3rem; color: var(--secondary); margin-bottom: 1rem; display: block;"></i>
+                    <h5 style="color: var(--text-primary); text-transform: uppercase; letter-spacing: 2px; font-weight: 700; margin-bottom: 0.5rem;">RETRO PLATFORMER</h5>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.5;">
+                        Classic platformer game with coins and enemies. Jump, collect coins, defeat enemies, and complete levels to climb the leaderboard!
+                    </p>
+                    
+                    {% if user.game_enabled %}
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <span class="badge-gaming badge-gaming-success">ACTIVE</span>
+                        <!-- Updated button to link to game -->
+                        <a href="{{ url_for('play_retro') }}" class="btn btn-gaming btn-gaming-primary">
+                        <i class="bi bi-play-fill"></i> PLAY NOW
+                        </a>
+                    </div>
+                    {% else %}
+                    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: 8px; padding: 1rem; margin-top: 1rem;">
+                        <span class="badge-gaming badge-gaming-danger">GAME DISABLED</span>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">
+                            Game access is currently disabled. Please contact an administrator.
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

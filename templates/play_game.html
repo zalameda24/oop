@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block title %}Play Game - GameHub{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div class="container-gaming">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1 style="color: var(--primary); font-weight: 900; text-transform: uppercase; letter-spacing: 3px;">
+                <i class="bi bi-controller"></i> RETRO PLATFORMER
+            </h1>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+                Classic platformer game. Collect coins, defeat enemies, and climb the leaderboard!
+            </p>
+        </div>
+
+        <!-- Game Container -->
+        <div class="card-gaming" style="padding: 0; border: 3px solid var(--primary); overflow: hidden;">
+            <!-- Game Canvas -->
+            <iframe 
+                src="{{ url_for('static', filename='game/retro_platformer/index.html') }}" 
+                style="width: 100%; height: 600px; border: none; display: block;"
+                id="gameFrame"
+                title="Retro Platformer Game"
+                allow="fullscreen"
+            ></iframe>
+        </div>
+
+        <!-- Game Controls & Stats -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+            <!-- Left Column: Game Controls -->
+            <div class="card-gaming">
+                <div style="padding: 1.5rem;">
+                    <h5 style="color: var(--primary); margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 1px;">
+                        <i class="bi bi-keyboard"></i> GAME CONTROLS
+                    </h5>
+                    <div style="display: grid; gap: 1rem;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem; background: rgba(0, 212, 255, 0.05); border-radius: 6px;">
+                            <span style="color: var(--text-secondary);">
+                                <i class="bi bi-arrow-up"></i> MOVE UP / JUMP
+                            </span>
+                            <span class="badge-gaming badge-gaming-primary">W / UP ARROW</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem; background: rgba(0, 212, 255, 0.05); border-radius: 6px;">
+                            <span style="color: var(--text-secondary);">
+                                <i class="bi bi-arrow-left"></i> MOVE LEFT
+                            </span>
+                            <span class="badge-gaming badge-gaming-primary">A / LEFT ARROW</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem; background: rgba(0, 212, 255, 0.05); border-radius: 6px;">
+                            <span style="color: var(--text-secondary);">
+                                <i class="bi bi-arrow-right"></i> MOVE RIGHT
+                            </span>
+                            <span class="badge-gaming badge-gaming-primary">D / RIGHT ARROW</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem; background: rgba(0, 212, 255, 0.05); border-radius: 6px;">
+                            <span style="color: var(--text-secondary);">
+                                <i class="bi bi-box-arrow-in-right"></i> ATTACK
+                            </span>
+                            <span class="badge-gaming badge-gaming-primary">SPACEBAR</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem; background: rgba(0, 212, 255, 0.05); border-radius: 6px;">
+                            <span style="color: var(--text-secondary);">
+                                <i class="bi bi-pause"></i> PAUSE GAME
+                            </span>
+                            <span class="badge-gaming badge-gaming-primary">ESC / P</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button class="btn btn-gaming btn-gaming-primary" onclick="restartGame()" style="flex: 1;">
+                            <i class="bi bi-arrow-clockwise"></i> RESTART GAME
+                        </button>
+                        <button class="btn btn-gaming btn-gaming-outline" onclick="fullscreenGame()" style="flex: 1;">
+                            <i class="bi bi-arrows-fullscreen"></i> FULLSCREEN
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Game Statistics -->
+            <div class="card-gaming">
+                <div style="padding: 1.5rem;">
+                    <h5 style="color: var(--primary); margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 1px;">
+                        <i class="bi bi-graph-up"></i> GAME STATISTICS
+                    </h5>
+                    
+                    <!-- Current Session Stats -->
+                    <div style="margin-bottom: 2rem;">
+                        <h6 style="color: var(--text-primary); margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase;">
+                            CURRENT SESSION
+                        </h6>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                            <div class="stat-box">
+                                <div class="stat-label">SCORE</div>
+                                <div class="stat-value" id="currentScore">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">COINS</div>
+                                <div class="stat-value" id="currentCoins">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">LEVEL</div>
+                                <div class="stat-value" id="currentLevel">1</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">ENEMIES</div>
+                                <div class="stat-value" id="currentEnemies">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Best Scores -->
+                    <div>
+                        <h6 style="color: var(--text-primary); margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase;">
+                            YOUR BEST SCORES
+                        </h6>
+                        <div style="background: rgba(0, 212, 255, 0.05); border-radius: 8px; padding: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="color: var(--text-secondary);">High Score:</span>
+                                <span style="color: #ffff00; font-weight: bold;">{{ highest_score|default(0) }}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Highest Level:</span>
+                                <span style="color: #00ff00; font-weight: bold;">{{ highest_level|default(1) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Score Button -->
+                    <button class="btn btn-gaming btn-gaming-primary w-100" onclick="submitScore()" style="margin-top: 1.5rem;">
+                        <i class="bi bi-cloud-upload"></i> SUBMIT SCORE TO LEADERBOARD
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Objectives -->
+        <div class="card-gaming" style="margin-top: 2rem;">
+            <div style="padding: 1.5rem;">
+                <h5 style="color: var(--primary); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px;">
+                    <i class="bi bi-flag"></i> GAME OBJECTIVES
+                </h5>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 40px; height: 40px; background: #ffd700; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-coin" style="color: #000; font-size: 1.2rem;"></i>
+                        </div>
+                        <div>
+                            <h6 style="color: #ffd700; margin: 0;">COLLECT COINS</h6>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0.25rem 0 0 0;">
+                                Gather coins to increase your score
+                            </p>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 40px; height: 40px; background: #ff4444; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-shield-x" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div>
+                            <h6 style="color: #ff4444; margin: 0;">DEFEAT ENEMIES</h6>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0.25rem 0 0 0;">
+                                Jump on enemies or use power-ups
+                            </p>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 40px; height: 40px; background: #00ff00; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-flag" style="color: #000; font-size: 1.2rem;"></i>
+                        </div>
+                        <div>
+                            <h6 style="color: #00ff00; margin: 0;">REACH THE FLAG</h6>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0.25rem 0 0 0;">
+                                Find and touch the flag to complete levels
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.stat-box {
+    background: rgba(0, 212, 255, 0.08);
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    border: 1px solid rgba(0, 212, 255, 0.2);
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+}
+
+.stat-value {
+    color: var(--primary);
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+}
+</style>
+
+<script>
+// Communication with the game iframe
+let gameFrame = document.getElementById('gameFrame');
+
+// Function to restart the game
+function restartGame() {
+    if (gameFrame && gameFrame.contentWindow) {
+        try {
+            // Send restart command to the game
+            gameFrame.contentWindow.postMessage({ action: 'restart' }, '*');
+            
+            // Reset displayed stats
+            document.getElementById('currentScore').textContent = '0';
+            document.getElementById('currentCoins').textContent = '0';
+            document.getElementById('currentLevel').textContent = '1';
+            document.getElementById('currentEnemies').textContent = '0';
+        } catch (e) {
+            console.log('Game restart command sent');
+        }
+    }
+}
+
+// Function to toggle fullscreen
+function fullscreenGame() {
+    const elem = gameFrame;
+    if (!document.fullscreenElement) {
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+        } else if (elem.webkitRequestFullscreen) {
+            elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) {
+            elem.msRequestFullscreen();
+        }
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+    }
+}
+
+// Function to submit score to server
+function submitScore() {
+    const score = parseInt(document.getElementById('currentScore').textContent) || 0;
+    const coins = parseInt(document.getElementById('currentCoins').textContent) || 0;
+    const level = parseInt(document.getElementById('currentLevel').textContent) || 1;
+    const enemies = parseInt(document.getElementById('currentEnemies').textContent) || 0;
+    
+    if (score === 0) {
+        alert('Please play the game first to get a score!');
+        return;
+    }
+    
+    const scoreData = {
+        score: score,
+        coins_collected: coins,
+        enemies_defeated: enemies,
+        time_played: Math.floor(performance.now() / 1000), // Simple time tracking
+        level_reached: level
+    };
+    
+    fetch('/api/game-score', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(scoreData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('🎊 Score submitted successfully! Check the leaderboard.');
+            // Refresh page to update best scores
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            alert('Error submitting score: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to submit score. Please try again.');
+    });
+}
+
+// Listen for messages from the game iframe
+window.addEventListener('message', function(event) {
+    // Check if the message is from our game
+    if (event.data && event.data.type === 'gameUpdate') {
+        // Update displayed stats
+        if (event.data.score !== undefined) {
+            document.getElementById('currentScore').textContent = event.data.score;
+        }
+        if (event.data.coins !== undefined) {
+            document.getElementById('currentCoins').textContent = event.data.coins;
+        }
+        if (event.data.level !== undefined) {
+            document.getElementById('currentLevel').textContent = event.data.level;
+        }
+        if (event.data.enemies !== undefined) {
+            document.getElementById('currentEnemies').textContent = event.data.enemies;
+        }
+    }
+    
+    // Handle game over event
+    if (event.data && event.data.type === 'gameOver') {
+        const finalScore = event.data.score || 0;
+        if (finalScore > 0) {
+            // Auto-submit score on game over
+            setTimeout(submitScore, 1000);
+        }
+    }
+});
+
+// Initialize game stats on load
+document.addEventListener('DOMContentLoaded', function() {
+    // Send initialization message to game
+    if (gameFrame.contentWindow) {
+        setTimeout(() => {
+            gameFrame.contentWindow.postMessage({ 
+                action: 'init',
+                username: '{{ session.username }}'
+            }, '*');
+        }, 1000);
+    }
+});
+
+// Fullscreen change event
+document.addEventListener('fullscreenchange', function() {
+    const fullscreenBtn = document.querySelector('[onclick="fullscreenGame()"]');
+    if (fullscreenBtn) {
+        if (document.fullscreenElement) {
+            fullscreenBtn.innerHTML = '<i class="bi bi-fullscreen-exit"></i> EXIT FULLSCREEN';
+        } else {
+            fullscreenBtn.innerHTML = '<i class="bi bi-arrows-fullscreen"></i> FULLSCREEN';
+        }
+    }
+});
+</script>
+{% endblock %}
